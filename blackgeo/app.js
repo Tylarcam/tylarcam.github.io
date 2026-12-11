@@ -6,7 +6,14 @@
   "use strict";
 
   var DATA = window.BLACKGEO;
-  var SITES = DATA.sites;
+  // Canonical order: the Inception (unnumbered) first, then the enumerated
+  // dissertation sites by their number (01, 02, 03).
+  var SITES = DATA.sites.slice().sort(function (a, b) {
+    var ak = a.kind === "inception" ? 0 : 1;
+    var bk = b.kind === "inception" ? 0 : 1;
+    if (ak !== bk) return ak - bk;
+    return (a.num || 0) - (b.num || 0);
+  });
 
   /* ---- Base map styles (keyless Esri raster services) ------------------ */
   var ARCGIS = "https://server.arcgisonline.com/ArcGIS/rest/services/";
@@ -53,7 +60,16 @@
     brick: "#b24a34",
     forest: "#24402e",
     ink: "#2b2a28",
+    inception: "#c8973a",
   };
+
+  // Small inline compass-star badge reused in the sidebar, archive card, and placard.
+  function inceptionBadgeSVG() {
+    return '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true">' +
+      '<circle cx="12" cy="12" r="10.5" fill="#c8973a" stroke="#f3eee2" stroke-width="1.4"/>' +
+      '<path d="M12 3 L13.9 10.1 L21 12 L13.9 13.9 L12 21 L10.1 13.9 L3 12 L10.1 10.1 Z" fill="#f3eee2"/>' +
+      '<circle cx="12" cy="12" r="1.9" fill="#c8973a"/></svg>';
+  }
 
   /* ---- State ----------------------------------------------------------- */
   var state = {
@@ -95,20 +111,40 @@
       'fill="' + color + '" stroke="#f3eee2" stroke-width="1.6"/>' +
       '<circle cx="15" cy="14" r="8.4" fill="rgba(243,238,226,0.16)"/></svg>';
   }
+  function inceptionMarkerHTML() {
+    return '<span class="bgi-halo" aria-hidden="true"></span>' +
+      '<svg class="bgi-medallion" viewBox="0 0 44 54" aria-hidden="true">' +
+        '<path d="M22 53 L14 36 H30 Z" fill="#c8973a" stroke="#f3eee2" stroke-width="1.8"/>' +
+        '<circle cx="22" cy="20" r="17" fill="#c8973a" stroke="#f3eee2" stroke-width="2.4"/>' +
+        '<circle cx="22" cy="20" r="12" fill="none" stroke="#f3eee2" stroke-width="1" opacity="0.55"/>' +
+        '<path d="M22 6 L25 17 L36 20 L25 23 L22 34 L19 23 L8 20 L19 17 Z" fill="#f3eee2"/>' +
+        '<circle cx="22" cy="20" r="2.6" fill="#c8973a"/>' +
+      "</svg>";
+  }
   function buildMarkers() {
-    SITES.forEach(function (site, i) {
-      var node = el("div", "bg-pin");
-      node.innerHTML = pinSVG(MARKER_COLORS[site.marker] || "#c8973a") +
-        '<span class="pin-num">' + (i + 1) + "</span>";
+    SITES.forEach(function (site) {
+      var node, anchor;
+      if (site.kind === "inception") {
+        node = el("div", "bg-pin bg-inception");
+        node.innerHTML = inceptionMarkerHTML();
+        anchor = "bottom";
+      } else {
+        node = el("div", "bg-pin");
+        node.innerHTML = pinSVG(MARKER_COLORS[site.marker] || "#c8973a") +
+          '<span class="pin-num">' + (site.num || "") + "</span>";
+        anchor = "bottom";
+      }
       node.setAttribute("role", "button");
       node.setAttribute("tabindex", "0");
-      node.setAttribute("aria-label", site.name + ", " + site.city + ", " + site.stateName);
+      node.setAttribute("aria-label",
+        (site.kind === "inception" ? "Inception · " : "Site " + site.num + " · ") +
+        site.name + ", " + site.city + ", " + site.stateName);
       node.title = site.name;
       node.addEventListener("click", function (e) { e.stopPropagation(); selectSite(site.id, true); });
       node.addEventListener("keydown", function (e) {
         if (e.key === "Enter" || e.key === " ") { e.preventDefault(); selectSite(site.id, true); }
       });
-      var m = new maplibregl.Marker({ element: node, anchor: "bottom" })
+      var m = new maplibregl.Marker({ element: node, anchor: anchor })
         .setLngLat(site.coordinates)
         .addTo(map);
       markers[site.id] = { marker: m, node: node };
@@ -173,6 +209,32 @@
   }
 
   /* ---- Rail list ------------------------------------------------------- */
+  function renderItem(site) {
+    var isIncept = site.kind === "inception";
+    var item = el("button", "rail-item" +
+      (isIncept ? " rail-item--inception" : "") +
+      (site.id === state.activeId ? " is-active" : ""));
+    item.type = "button";
+    var numHTML = isIncept
+      ? '<span class="rail-item-num incept"><span class="rail-incept-star">' +
+          inceptionBadgeSVG() + "</span>Inception</span>"
+      : '<span class="rail-item-num">' + esc(site.siteLabel) + "</span>";
+    item.innerHTML =
+      '<span class="rail-thumb-wrap">' +
+        '<img class="rail-thumb" src="' + esc(site.heroImage) + '" alt="" loading="lazy" />' +
+        (isIncept ? '<span class="rail-thumb-badge">' + inceptionBadgeSVG() + "</span>" : "") +
+      "</span>" +
+      '<span class="rail-item-body">' +
+        numHTML +
+        '<span class="rail-item-name">' + esc(site.name) + "</span>" +
+        '<span class="rail-item-meta">' +
+          "<span>" + esc(site.city) + ", " + esc(site.state) + "</span>" +
+          '<span class="dot">·</span><span>' + esc(site.era) + "</span>" +
+        "</span>" +
+      "</span>";
+    item.addEventListener("click", function () { selectSite(site.id, true); });
+    return item;
+  }
   function renderList() {
     var list = $("#rail-list");
     list.innerHTML = "";
@@ -180,23 +242,17 @@
       list.appendChild(el("div", "rail-empty", "No sites match these filters."));
       return;
     }
-    state.filtered.forEach(function (site) {
-      var idx = SITES.indexOf(site) + 1;
-      var item = el("button", "rail-item" + (site.id === state.activeId ? " is-active" : ""));
-      item.type = "button";
-      item.innerHTML =
-        '<img class="rail-thumb" src="' + esc(site.heroImage) + '" alt="" loading="lazy" />' +
-        '<span class="rail-item-body">' +
-          '<span class="rail-item-num">' + esc(site.siteLabel) + " · " + idx + "</span>" +
-          '<span class="rail-item-name">' + esc(site.name) + "</span>" +
-          '<span class="rail-item-meta">' +
-            "<span>" + esc(site.city) + ", " + esc(site.state) + "</span>" +
-            '<span class="dot">·</span><span>' + esc(site.era) + "</span>" +
-          "</span>" +
-        "</span>";
-      item.addEventListener("click", function () { selectSite(site.id, true); });
-      list.appendChild(item);
-    });
+    var incept = state.filtered.filter(function (s) { return s.kind === "inception"; });
+    var diss = state.filtered.filter(function (s) { return s.kind !== "inception"; });
+
+    if (incept.length) {
+      list.appendChild(el("div", "rail-group", "Inception"));
+      incept.forEach(function (s) { list.appendChild(renderItem(s)); });
+    }
+    if (diss.length) {
+      list.appendChild(el("div", "rail-group rail-group--diss", "Dissertation Sites"));
+      diss.forEach(function (s) { list.appendChild(renderItem(s)); });
+    }
   }
 
   /* ---- Archive grid ---------------------------------------------------- */
@@ -208,14 +264,18 @@
       return;
     }
     state.filtered.forEach(function (site) {
-      var card = el("button", "card");
+      var isIncept = site.kind === "inception";
+      var card = el("button", "card" + (isIncept ? " card--inception" : ""));
       card.type = "button";
       var themes = site.themes.map(function (t) {
         return '<span class="theme-tag">' + esc(t) + "</span>";
       }).join("");
+      var tag = isIncept
+        ? '<span class="card-tag card-tag--inception">' + inceptionBadgeSVG() + "Inception</span>"
+        : '<span class="card-tag">' + esc(site.siteLabel) + "</span>";
       card.innerHTML =
         '<span class="card-media">' +
-          '<span class="card-tag">' + esc(site.siteLabel) + "</span>" +
+          tag +
           '<img src="' + esc(site.heroImage) + '" alt="" loading="lazy" />' +
         "</span>" +
         '<span class="card-body">' +
@@ -346,9 +406,15 @@
     var nrhp = site.nrhp ? '<div class="nrhp">' + esc(site.nrhp) + "</div>" : "";
     var note = site.contentNote ? '<div class="contentnote">' + esc(site.contentNote) + "</div>" : "";
 
+    var kicker = site.kind === "inception"
+      ? '<div class="placard-kicker placard-kicker--inception">' +
+          '<span class="placard-incept-badge">' + inceptionBadgeSVG() + "</span>" +
+          "Inception · " + esc(site.subtitle) + "</div>"
+      : '<div class="placard-kicker"><span class="seg"></span>' + esc(site.siteLabel) +
+          " · " + esc(site.subtitle) + "</div>";
+
     $("#pl-body").innerHTML =
-      '<div class="placard-kicker"><span class="seg"></span>' + esc(site.siteLabel) +
-        " · " + esc(site.subtitle) + "</div>" +
+      kicker +
       '<h2 class="placard-name">' + esc(site.name) + "</h2>" +
       '<div class="placard-sub">' + esc(site.city) + ", " + esc(site.stateName) + "</div>" +
 

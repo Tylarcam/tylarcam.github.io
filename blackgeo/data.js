@@ -56,6 +56,8 @@ window.BLACKGEO = {
     {
       id: "congo-square",
       name: "Congo Square",
+      kind: "dissertation",
+      num: 1,
       siteLabel: "Site 01",
       subtitle: "Cultural Preservation",
       city: "New Orleans",
@@ -66,7 +68,7 @@ window.BLACKGEO = {
       eraTag: "Enduring Site",
       themes: ["Cultural Preservation", "Sacred Ground", "Sound"],
       status: "Episode on final pass",
-      marker: "warm",
+      marker: "forest",
       heroImage: "../assets/Img7_Congo_Square_Nola.jpg",
       heroCaption: "Congo Square · New Orleans — aerial of the circular paving in Louis Armstrong Park.",
       images: [
@@ -113,6 +115,8 @@ window.BLACKGEO = {
     {
       id: "memorial",
       name: "National Memorial for Peace and Justice",
+      kind: "inception",
+      num: null,
       siteLabel: "Inception",
       subtitle: "Memory & Memorial",
       city: "Montgomery",
@@ -123,7 +127,7 @@ window.BLACKGEO = {
       eraTag: "Contemporary Memorial",
       themes: ["Memory & Memorial", "Racial Violence"],
       status: "Master's thesis · the inception",
-      marker: "brick",
+      marker: "inception",
       heroImage: "../slides/traversing-spaces/s-09.jpg",
       heroCaption: "National Memorial for Peace and Justice, Montgomery, Alabama.",
       images: [
@@ -162,6 +166,8 @@ window.BLACKGEO = {
     {
       id: "mccorkle-place",
       name: "McCorkle Place",
+      kind: "dissertation",
+      num: 2,
       siteLabel: "Site 02",
       subtitle: "Oral & Literary Heritage",
       city: "Chapel Hill",
@@ -172,7 +178,7 @@ window.BLACKGEO = {
       eraTag: "Antebellum",
       themes: ["Oral & Literary", "Heritage Preservation"],
       status: "360° walkthrough done · episode to record",
-      marker: "forest",
+      marker: "brick",
       heroImage: "../slides/traversing-spaces/s-11.jpg",
       heroCaption: "McCorkle Place and the Haw River, mapped with George Moses Horton's poems.",
       images: [
@@ -208,6 +214,8 @@ window.BLACKGEO = {
     {
       id: "hotel-lincoln",
       name: "Hotel Lincoln",
+      kind: "dissertation",
+      num: 3,
       siteLabel: "Site 03",
       subtitle: "Building Heritage Preservation",
       city: "South Baton Rouge",
