@@ -9,6 +9,20 @@
  *
  * Coordinates are [longitude, latitude] (MapLibre order).
  * Image paths are relative so they resolve cleanly from /blackgeo/.
+ *
+ * Archive gallery — each `images` entry is { src, caption, credit }. Adding more
+ * photos to a site is just appending another entry here; app.js fills the rest of
+ * the grid with neutral "archive slot" placeholders so every site reads cohesively.
+ *
+ * Oral history — each `episode` is an extensible Soundcestral Remembrance record:
+ *   status        machine state: "playable" | "on-spotify" | "to-record" | "in-edit"
+ *   statusBadge   human-readable badge shown on the card
+ *   runtime       display runtime (optional)
+ *   audioSrc      hosted audio file; when set, an in-drawer player is rendered
+ *   spotifyUrl    standard open.spotify.com/episode/... link; converted to the
+ *                 official /embed/ iframe (or set spotifyEmbedUrl directly)
+ *   stewardshipNote  community stewardship note kept with every episode
+ *   chapters      [{ t: seconds, title }] — drives the scrubber ticks + chapter list
  */
 window.BLACKGEO = {
   project: {
@@ -75,10 +89,12 @@ window.BLACKGEO = {
         {
           src: "../assets/Congo Square_Ceremony_Drums_And_Drones.jpg",
           caption: "A ceremony circle at Congo Square, photographed by drone for Drums and Drones.",
+          credit: "Tylar Campbell",
         },
         {
           src: "../assets/Img7_Congo_Square_Nola.jpg",
           caption: "Aerial view of Congo Square's radiating stonework, Louis Armstrong Park.",
+          credit: "Tylar Campbell",
         },
       ],
       whatIMade:
@@ -95,19 +111,23 @@ window.BLACKGEO = {
       episode: {
         label: "Episode 2 · Soundcestral Remembrance",
         title: "A conversation with Mama Sula about Congo Square",
-        state: "consent-review",
-        note: "Oral history on final pass. Playback is held in a consent-gated preview while participant consent is verified.",
+        status: "playable",
+        statusBadge: "Episode on final pass · rough cut",
         runtime: "≈ 22 min",
+        audioSrc: "../assets/Congo_Square_RoughCut.m4a",
+        spotifyUrl: "",
+        stewardshipNote:
+          "Recorded on site with Mama Sula and returned to the Congo Square community. This is the rough cut shared with her participation; the final pass will carry its protocol labels.",
         chapters: [
-          "Historical Background and Personal Narrative",
-          "Intro | Work She Does",
-          "Sacred Ground",
-          "Consecrated Space",
-          "Ritual Protections",
-          "Ancestral Memory",
-          "Healing Sound",
-          "Ancestral Resonance",
-          "Guardianship",
+          { t: 0, title: "Historical Background and Personal Narrative" },
+          { t: 6 * 60 + 18, title: "Intro | Work She Does" },
+          { t: 7 * 60 + 31, title: "Sacred Ground" },
+          { t: 9 * 60, title: "Consecrated Space" },
+          { t: 10 * 60 + 23, title: "Ritual Protections" },
+          { t: 12 * 60 + 16, title: "Ancestral Memory" },
+          { t: 14 * 60 + 33, title: "Healing Sound" },
+          { t: 19 * 60 + 11, title: "Ancestral Resonance" },
+          { t: 20 * 60 + 50, title: "Guardianship" },
         ],
       },
     },
@@ -133,13 +153,13 @@ window.BLACKGEO = {
       images: [
         {
           src: "../slides/traversing-spaces/s-02.jpg",
-          caption:
-            "A name at the Memorial: Wes Johnson, Abbeville, AL, February 2, 1937. Photo credit: EJI Remembrance Project & Tylar Campbell.",
+          caption: "A name at the Memorial: Wes Johnson, Abbeville, AL, February 2, 1937.",
+          credit: "EJI Remembrance Project & Tylar Campbell",
         },
         {
           src: "../slides/traversing-spaces/s-09.jpg",
-          caption:
-            "The corridor of suspended steel monuments. Photo credit: EJI Remembrance Project & Tylar Campbell.",
+          caption: "The corridor of suspended steel monuments, with a 1937 Anniston Star clipping.",
+          credit: "EJI Remembrance Project & Tylar Campbell",
         },
       ],
       whatIMade:
@@ -156,9 +176,15 @@ window.BLACKGEO = {
       episode: {
         label: "Episode · Inception",
         title: "A name at the Memorial",
-        state: "published-elsewhere",
-        note: "The inception episode was published in 2020. Audio is not hosted in this preview build.",
+        status: "on-spotify",
+        statusBadge: "Episode published 2020",
         runtime: "",
+        audioSrc: "",
+        // Standard open.spotify.com/episode/... link; app.js converts it to the
+        // official /embed/episode/ iframe automatically.
+        spotifyUrl: "https://open.spotify.com/episode/4shbk4yEiR4tHmeMzLZkWQ",
+        stewardshipNote:
+          "The inception episode was published in 2020 and lives on Spotify. Streaming is served by Spotify under its own terms.",
         chapters: [],
       },
     },
@@ -185,6 +211,7 @@ window.BLACKGEO = {
         {
           src: "../slides/traversing-spaces/s-11.jpg",
           caption: "Horton's poems as a map: McCorkle Place and the Haw River, UNC Chapel Hill.",
+          credit: "Tylar Campbell",
         },
       ],
       whatIMade:
@@ -204,9 +231,13 @@ window.BLACKGEO = {
       episode: {
         label: "Episode · McCorkle Place",
         title: "Horton's poems as a map",
-        state: "to-record",
-        note: "The 360° walkthrough is complete; the episode is still to be recorded. No audio is available yet.",
+        status: "to-record",
+        statusBadge: "360° walkthrough done · episode to record",
         runtime: "",
+        audioSrc: "",
+        spotifyUrl: "",
+        stewardshipNote:
+          "The 360° walkthrough is complete; the oral-history episode is still to be recorded. Add an audioSrc or Spotify link here once it is ready.",
         chapters: [],
       },
     },
@@ -233,6 +264,7 @@ window.BLACKGEO = {
         {
           src: "../slides/traversing-spaces/s-12.jpg",
           caption: "A photogrammetry (3D scan) of the historic Hotel Lincoln, South Baton Rouge.",
+          credit: "Tylar Campbell",
         },
       ],
       whatIMade:
@@ -245,9 +277,13 @@ window.BLACKGEO = {
       episode: {
         label: "Episode · Hotel Lincoln",
         title: "Building heritage of Hotel Lincoln",
-        state: "in-edit",
-        note: "The episode is currently in edit. Audio is not yet available for playback.",
+        status: "in-edit",
+        statusBadge: "Photogrammetry done · episode in edit",
         runtime: "",
+        audioSrc: "",
+        spotifyUrl: "",
+        stewardshipNote:
+          "The episode weaving together the 3D models and audio-visual stories is currently in edit. Add an audioSrc or Spotify link here once it is ready.",
         chapters: [],
       },
     },
