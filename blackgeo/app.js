@@ -128,7 +128,7 @@
       if (site.kind === "inception") {
         node = el("div", "bg-pin bg-inception");
         node.innerHTML = inceptionMarkerHTML();
-        anchor = "bottom";
+        anchor = "center";
       } else {
         node = el("div", "bg-pin");
         node.innerHTML = pinSVG(MARKER_COLORS[site.marker] || "#c8973a") +
