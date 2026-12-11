@@ -164,8 +164,14 @@ a { color: inherit; }
   width: 30px;
   height: 40px;
   cursor: pointer;
-  position: relative;
-  transform: translateY(-4px);
+  /* Keep MapLibre's required absolute positioning so the anchor (teardrop tip /
+     beacon center) lands exactly on the projected coordinate. A `position:
+     relative` here drops the markers into normal flow and offsets every marker
+     after the first by the stacked height of the preceding ones. `absolute`
+     still establishes the containing block for .pin-num. */
+  position: absolute;
+  top: 0;
+  left: 0;
   filter: drop-shadow(0 6px 7px rgba(0, 0, 0, 0.4));
   transition: transform 0.16s ease;
 }
