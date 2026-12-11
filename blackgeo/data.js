@@ -226,7 +226,7 @@ window.BLACKGEO = {
       provenance: "360° walkthrough and poem placements by Tylar Campbell.",
       external: {
         label: "Walk McCorkle Place (360° tour)",
-        url: "https://kuula.co/post/N5xQ7/collection/7qcrv",
+        url: "https://kuula.co/post/N9Sv7/collection/7qcrv",
       },
       episode: {
         label: "Episode · McCorkle Place",
@@ -274,6 +274,10 @@ window.BLACKGEO = {
       nrhp: "",
       quote: null,
       provenance: "Photogrammetry capture by Tylar Campbell.",
+      external: {
+        label: "Explore Hotel Lincoln (3D scan on Sketchfab)",
+        url: "https://skfb.ly/oxBVY",
+      },
       episode: {
         label: "Episode · Hotel Lincoln",
         title: "Building heritage of Hotel Lincoln",
