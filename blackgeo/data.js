@@ -85,15 +85,114 @@ window.BLACKGEO = {
       marker: "forest",
       heroImage: "../assets/Img7_Congo_Square_Nola.jpg",
       heroCaption: "Congo Square · New Orleans — aerial of the circular paving in Louis Armstrong Park.",
+      // Archive photographs pulled from the Traversing Spaces site (Congo Square
+      // and the Drums and Drones project pages at traversnspaces.com), downloaded
+      // locally into assets/gallery/congo-square/. Captions are grounded in what
+      // is shown; no dates or credits beyond the project's own are invented.
       images: [
         {
-          src: "../assets/Congo Square_Ceremony_Drums_And_Drones.jpg",
-          caption: "A ceremony circle at Congo Square, photographed by drone for Drums and Drones.",
+          src: "assets/gallery/congo-square/aerial-dji-10.jpg",
+          caption: "Elevated drone view across Congo Square and the surrounding grounds of Louis Armstrong Park, New Orleans.",
           credit: "Tylar Campbell",
         },
         {
-          src: "../assets/Img7_Congo_Square_Nola.jpg",
-          caption: "Aerial view of Congo Square's radiating stonework, Louis Armstrong Park.",
+          src: "assets/gallery/congo-square/aerial-dji-119.jpg",
+          caption: "Aerial view of a gathering circle on the grounds at Congo Square.",
+          credit: "Tylar Campbell",
+        },
+        {
+          src: "assets/gallery/congo-square/aerial-dji-103.jpg",
+          caption: "Aerial drone view over the New Orleans skyline near Congo Square.",
+          credit: "Tylar Campbell",
+        },
+        {
+          src: "assets/gallery/congo-square/scene-a.jpg",
+          caption: "A gathering with tents on the grounds at Congo Square.",
+          credit: "Tylar Campbell",
+        },
+        {
+          src: "assets/gallery/congo-square/scene-b.jpg",
+          caption: "Elevated view of a gathering and tents on the grounds at Congo Square.",
+          credit: "Tylar Campbell",
+        },
+        {
+          src: "assets/gallery/congo-square/ground-dsc-2371.jpg",
+          caption: "The sculpture of figures at Congo Square, Louis Armstrong Park, New Orleans.",
+          credit: "Tylar Campbell",
+        },
+        {
+          src: "assets/gallery/congo-square/aerial-dji-114.jpg",
+          caption: "Bronze relief sculpture of a gathering at Congo Square.",
+          credit: "Tylar Campbell",
+        },
+        {
+          src: "assets/gallery/congo-square/ceremony-5618.jpg",
+          caption: "Sculptural detail of hands and a drum at Congo Square.",
+          credit: "Tylar Campbell",
+        },
+        {
+          src: "assets/gallery/congo-square/ceremony-5628.jpg",
+          caption: "Sculptural detail of a hand resting on a drumhead at Congo Square.",
+          credit: "Tylar Campbell",
+        },
+        {
+          src: "assets/gallery/congo-square/film-still-75dbcdc3.jpg",
+          caption: "The Congo Square historical marker, Louis Armstrong Park, New Orleans.",
+          credit: "Tylar Campbell",
+        },
+        {
+          src: "assets/gallery/congo-square/aerial-dji-49.jpg",
+          caption: "The arched colonnade at the entrance to Congo Square.",
+          credit: "Tylar Campbell",
+        },
+        {
+          src: "assets/gallery/congo-square/ground-dsc-2264.jpg",
+          caption: "Drummers performing at Congo Square.",
+          credit: "Tylar Campbell",
+        },
+        {
+          src: "assets/gallery/congo-square/ground-dsc-2290.jpg",
+          caption: "Hand drumming at Congo Square.",
+          credit: "Tylar Campbell",
+        },
+        {
+          src: "assets/gallery/congo-square/drums-4997.jpg",
+          caption: "A drummer performing for a seated gathering at Congo Square.",
+          credit: "Tylar Campbell",
+        },
+        {
+          src: "assets/gallery/congo-square/drums-5021.jpg",
+          caption: "A performer in ceremonial dress during drumming at Congo Square.",
+          credit: "Tylar Campbell",
+        },
+        {
+          src: "assets/gallery/congo-square/drums-5045.jpg",
+          caption: "Rope-tuned hand drums lined up for the Drums and Drones project.",
+          credit: "Tylar Campbell",
+        },
+        {
+          src: "assets/gallery/congo-square/drums-5126.jpg",
+          caption: "A djembe drum, from the Drums and Drones project at Congo Square.",
+          credit: "Tylar Campbell",
+        },
+        {
+          src: "assets/gallery/congo-square/drums-5129.jpg",
+          caption: "Close detail of a drum, from the Drums and Drones project.",
+          credit: "Tylar Campbell",
+        },
+        {
+          src: "assets/gallery/congo-square/drums-5132.jpg",
+          caption: "Close detail of a drum's rope tuning and shell, from the Drums and Drones project.",
+          credit: "Tylar Campbell",
+        },
+        {
+          src: "assets/gallery/congo-square/drums-5046.jpg",
+          caption: "Percussion set out on the grounds for the Drums and Drones project.",
+          credit: "Tylar Campbell",
+        },
+        {
+          src: "assets/gallery/congo-square/film-still-8aba0112.jpg",
+          caption: "Film still from the Drums and Drones project, New Orleans.",
           credit: "Tylar Campbell",
         },
       ],
@@ -207,10 +306,28 @@ window.BLACKGEO = {
       marker: "brick",
       heroImage: "../slides/traversing-spaces/s-11.jpg",
       heroCaption: "McCorkle Place and the Haw River, mapped with George Moses Horton's poems.",
+      // First image is the existing repo slide; the three that follow are stills
+      // pulled from the George Moses Horton VR project page at traversnspaces.com
+      // (assets/gallery/mccorkle-place/). Captions preserve the site's own wording.
       images: [
         {
           src: "../slides/traversing-spaces/s-11.jpg",
           caption: "Horton's poems as a map: McCorkle Place and the Haw River, UNC Chapel Hill.",
+          credit: "Tylar Campbell",
+        },
+        {
+          src: "assets/gallery/mccorkle-place/vr-haw-river.jpg",
+          caption: "Haw River, North Carolina — a landmark along George Moses Horton's walk to UNC–Chapel Hill, from the Horton VR project.",
+          credit: "Tylar Campbell",
+        },
+        {
+          src: "assets/gallery/mccorkle-place/vr-horton-at-work.jpg",
+          caption: "“Horton at Work” — a VR re-enactment of George Moses Horton composing an acrostic poem for a student, shown with the poem text.",
+          credit: "Tylar Campbell",
+        },
+        {
+          src: "assets/gallery/mccorkle-place/vr-day-in-the-life.jpg",
+          caption: "“A Day in the Life of Horton” — a VR role-playing scene; the Horton avatar (right) is approached with a request for a poem.",
           credit: "Tylar Campbell",
         },
       ],
