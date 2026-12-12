@@ -64,6 +64,19 @@ window.BLACKGEO = {
     },
     imageryNote:
       "Cartographic basemap © OpenStreetMap contributors, © CARTO. Satellite imagery: Esri, Vantor, Earthstar Geographics, and the GIS User Community.",
+    // Shared rights for the John Carter Brown Library (JCB) items. Every JCB image
+    // below is served from the JCB Luna IIIF endpoint (CORS *) and is licensed
+    // CC BY 4.0: commercial use allowed, no prior request needed, credit required.
+    // Verified live 2026-12-11 (americana page, info.json, and thumbnail all 200).
+    jcbRights: {
+      institution: "John Carter Brown Library",
+      creditLine: "Courtesy of the John Carter Brown Library",
+      license: "CC BY 4.0",
+      // The task's required license target is the JCB permissions page.
+      licenseUrl: "https://jcblibrary.org/permissions/",
+      ccUrl: "https://creativecommons.org/licenses/by/4.0/",
+      note: "Reference images from the John Carter Brown Library, shared under CC BY 4.0. Shown here as catalogued (not georeferenced or warped); any future alteration will be noted.",
+    },
   },
 
   sites: [
@@ -207,6 +220,89 @@ window.BLACKGEO = {
           "Mama Sula · Priestess of Mami Wata · Vice President, Congo Square Preservation Society",
       },
       provenance: "Imagery by Tylar Campbell. Oral history recorded with Mama Sula.",
+      // Colonial-era plans of New Orleans from the John Carter Brown Library
+      // (CC BY 4.0). `progression` is the chronological city-plan sequence used by
+      // the plan stepper (1744 → 1753 → 1804); `regional` is the wider Louisiana
+      // sheet with its New Orleans inset. Each entry is a self-contained JCB record
+      // (jcb: true) carrying its own title, year, creator, medium, credit, and the
+      // Americana + IIIF links so the placard, stepper, and lightbox render full
+      // attribution. All five fields follow the project's jcbRights.
+      jcbPlans: {
+        intro:
+          "Three colonial plans of New Orleans trace the city edge where enslaved and free Africans gathered at Congo Square — from the first French grid (1744), to the fortified capital (1753), to the post–Louisiana Purchase plan and its first expansion beyond the Vieux Carré (1804).",
+        progression: [
+          {
+            jcb: true,
+            id: "no-1744-bellin-dheulland-plan-nouvelle-orleans",
+            title: "Plan de la Nouvelle-Orleans",
+            titleFull:
+              "Plan de la Nouvelle-Orleans Sur les Manuscrits du Dépôt des Cartes de la Marine",
+            year: "1744",
+            creator: "Jacques Nicolas Bellin (1703-1772), del.; engraved by Guillaume Dheulland",
+            medium: "fold-out engraved map",
+            region: "New Orleans, Louisiana",
+            source: "Charlevoix, Histoire et description generale de la Nouvelle France, t. 2, Paris, 1744",
+            dimensions: "19.5 × 28 cm (sheet)",
+            caption:
+              "Plan of the port and town of New Orleans on the Mississippi River, showing dwellings, gardens, scale, and compass rose; items lettered for a key.",
+            src: "https://jcb.lunaimaging.com/luna/servlet/iiif/JCBMAPS~1~1~1730~103500001/full/600,/0/default.jpg",
+            full: "https://jcb.lunaimaging.com/luna/servlet/iiif/JCBMAPS~1~1~1730~103500001/full/1400,/0/default.jpg",
+            americanaUrl: "https://americana.jcblibrary.org/search/object/jcbcap-jcbmaps-1-1-1730-103500001/",
+          },
+          {
+            jcb: true,
+            id: "no-1753-plan-nouvelle-orleans-capitale",
+            title: "Plan de la Nouvelle Orleans, Capitale de la Louisiane",
+            year: "1753",
+            creator: "",
+            medium: "engraved map",
+            region: "New Orleans, Louisiana",
+            source: "Dumont de Montigny, Mémoires historiques sur la Louisiane, t. 2, Paris, 1753",
+            dimensions: "11.7 × 15 cm (sheet)",
+            caption:
+              "Plan of New Orleans on the Saint Louis (Mississippi) River; shows fortifications, churches, and squares, numbered for a key at left.",
+            src: "https://jcb.lunaimaging.com/luna/servlet/iiif/JCBMAPS~1~1~1704~103020001/full/600,/0/default.jpg",
+            full: "https://jcb.lunaimaging.com/luna/servlet/iiif/JCBMAPS~1~1~1704~103020001/full/1400,/0/default.jpg",
+            americanaUrl: "https://americana.jcblibrary.org/search/object/jcbcap-jcbmaps-1-1-1704-103020001/",
+          },
+          {
+            jcb: true,
+            id: "no-1804-woiseri-plan-of-new-orleans",
+            title: "A Plan of New Orleans",
+            year: "1804",
+            creator: "John L. Boqueta de Woiseri",
+            medium: "hand-colored engraving",
+            region: "New Orleans, Louisiana",
+            source: "Philadelphia, 1804; after Carlos Laveau Trudeau's plan of 1798",
+            dimensions: "70 × 48 cm (sheet)",
+            caption:
+              "Plan of New Orleans with insets of the Mississippi and the environs, and a vignette of the Place of Arms — the first expansion beyond the Vieux Carré into Faubourg St. Marie.",
+            src: "https://jcb.lunaimaging.com/luna/servlet/iiif/JCBMAPS~1~1~1748~103770002/full/600,/0/default.jpg",
+            full: "https://jcb.lunaimaging.com/luna/servlet/iiif/JCBMAPS~1~1~1748~103770002/full/1400,/0/default.jpg",
+            americanaUrl: "https://americana.jcblibrary.org/search/object/jcbcap-jcbmaps-1-1-1748-103770002/",
+          },
+        ],
+        regional: [
+          {
+            jcb: true,
+            id: "la-1782-delisle-carte-de-la-louisiane",
+            title: "Carte de la Louisiane et du cours du Mississipi",
+            titleFull:
+              "Carte de la Louisiane et du cours du Mississipi avec les colonies anglaises",
+            year: "1782",
+            creator: "Guillaume de l'Isle (1675-1726)",
+            medium: "engraved map, colored",
+            region: "Louisiana & the Mississippi valley (New Orleans inset)",
+            source: "Revised state of de l'Isle's 1718 Carte de la Louisiane, 'augmentée en 1782'",
+            dimensions: "48 × 64 cm (sheet)",
+            caption:
+              "The Louisiana territory with Native American settlements, explorer routes, and an inset plan of the mouth of the Mississippi and New Orleans — the regional context around the city plans.",
+            src: "https://jcb.lunaimaging.com/luna/servlet/iiif/JCBMAPS~1~1~3265~101540/full/600,/0/default.jpg",
+            full: "https://jcb.lunaimaging.com/luna/servlet/iiif/JCBMAPS~1~1~3265~101540/full/1400,/0/default.jpg",
+            americanaUrl: "https://americana.jcblibrary.org/search/object/jcbcap-jcbmaps-1-1-3265-101540/",
+          },
+        ],
+      },
       episode: {
         label: "Episode 2 · Soundcestral Remembrance",
         title: "A conversation with Mama Sula about Congo Square",
@@ -407,6 +503,201 @@ window.BLACKGEO = {
           "The episode weaving together the 3D models and audio-visual stories is currently in edit. Add an audioSrc or Spotify link here once it is ready.",
         chapters: [],
       },
+    },
+
+    // ----------------------------------------------------------------------
+    // Atlantic Fugitivity — a curated archive collection (not a single site).
+    // Nine prints and lithographs from the John Carter Brown Library (CC BY 4.0)
+    // that trace fugitivity, maroon community, and the afterlives of slavery
+    // across Suriname, Jamaica, St. Vincent, and Antigua. kind: "collection"
+    // gives it a distinct marker and rail group; it has no oral-history episode.
+    // Each image (jcb: true) carries its own full attribution and JCB links.
+    // ----------------------------------------------------------------------
+    {
+      id: "atlantic-fugitivity",
+      kind: "collection",
+      name: "Atlantic Fugitivity",
+      num: null,
+      siteLabel: "Archive",
+      subtitle: "Maroon & Post-Emancipation Prints",
+      city: "Suriname · Caribbean",
+      state: "",
+      stateName: "",
+      // Central Caribbean locus for the collection marker; the prints themselves
+      // span Suriname, Jamaica, St. Vincent, and Antigua (noted per image).
+      coordinates: [-73.8, 16.6],
+      era: "1800 – 1839",
+      eraTag: "Atlantic Prints",
+      themes: ["Fugitivity", "Maroon Communities", "Afterlives of Slavery"],
+      status: "Curated from the John Carter Brown Library · CC BY 4.0",
+      marker: "archive",
+      heroJcb: true,
+      heroImage: "https://jcb.lunaimaging.com/luna/servlet/iiif/JCB~1~1~620~230137/full/600,/0/default.jpg",
+      heroCaption:
+        "“Un nègre fugitif” (P. J. Benoit, 1839), Suriname — Courtesy of the John Carter Brown Library.",
+      intro:
+        "A trans-Atlantic thread of fugitivity, held across colonial prints rather than a single place. Maroon mobility and community in Suriname, the Maroon wars and settlements of Jamaica, a treaty scene relabeled across the Caribbean, and the sugar labor that continued after emancipation in Antigua — all digitized by the John Carter Brown Library and shared under CC BY 4.0. These are credited reference images, not georeferenced overlays.",
+      provenance: "Images courtesy of the John Carter Brown Library (CC BY 4.0).",
+      jcbGroups: [
+        {
+          label: "Suriname · Maroon mobility & community",
+          note: "Pierre Jacques Benoit's 1839 colored lithographs of Suriname (“bush-negroes,” as maroons were then called).",
+          items: [
+            {
+              jcb: true,
+              id: "sur-1839-benoit-90-un-negre-fugitif",
+              title: "Un nègre fugitif",
+              titleFull: "90. Un nègre fugitif.",
+              year: "1839",
+              creator: "Pierre Jacques Benoit (1782-1854), del.; lith. Paulus Lauters (1806-1872)",
+              medium: "colored lithograph",
+              region: "Suriname",
+              source: "Benoit, Voyage a Surinam, Brussels, 1839 (pl. XLIV)",
+              dimensions: "20.8 × 27.5 cm",
+              caption: "A runaway enslaved man in the forest, with a dwelling and boat. Core fugitivity image of the set.",
+              src: "https://jcb.lunaimaging.com/luna/servlet/iiif/JCB~1~1~620~230137/full/600,/0/default.jpg",
+              full: "https://jcb.lunaimaging.com/luna/servlet/iiif/JCB~1~1~620~230137/full/1400,/0/default.jpg",
+              americanaUrl: "https://americana.jcblibrary.org/search/object/jcbcap-jcb-1-1-620-230137/",
+            },
+            {
+              jcb: true,
+              id: "sur-1839-benoit-96-canot-de-negre-marron",
+              title: "Un canot de nègre-marron; une femme en grand costume",
+              titleFull: "96. Un canot de nègre-marron. 97. Une femme en grand costume.",
+              year: "1839",
+              creator: "Pierre Jacques Benoit (1782-1854), del.; lith. Jean-Baptiste Madou (1796-1877)",
+              medium: "colored lithograph",
+              region: "Suriname",
+              source: "Benoit, Voyage a Surinam, Brussels, 1839 (pl. XLVIII)",
+              dimensions: "31.3 × 20.5 cm",
+              caption: "Top: a maroon's canoe. Bottom: a Black woman in her best clothing — maroon river travel paired with dress.",
+              src: "https://jcb.lunaimaging.com/luna/servlet/iiif/JCB~1~1~624~230142/full/600,/0/default.jpg",
+              full: "https://jcb.lunaimaging.com/luna/servlet/iiif/JCB~1~1~624~230142/full/1400,/0/default.jpg",
+              americanaUrl: "https://americana.jcblibrary.org/search/object/jcbcap-jcb-1-1-624-230142/",
+            },
+            {
+              jcb: true,
+              id: "sur-1839-benoit-91-92-bosch-negres-marche",
+              title: "Une femme des bosch-nègres, espion, bosch-nègre; une marche",
+              titleFull: "91. a. Une femme des bosch-nègres. b. Espion. c. Bosch-Nègre. 92. Une marche.",
+              year: "1839",
+              creator: "Pierre Jacques Benoit (1782-1854), del.; lith. Jean-Baptiste Madou (1796-1877)",
+              medium: "colored lithograph",
+              region: "Suriname",
+              source: "Benoit, Voyage a Surinam, Brussels, 1839 (pl. XLV)",
+              dimensions: "29.6 × 20.7 cm",
+              caption: "Maroon figures (woman, spy, man) above a regiment on the march with instruments and arms — maroon social organization.",
+              src: "https://jcb.lunaimaging.com/luna/servlet/iiif/JCB~1~1~621~230139/full/600,/0/default.jpg",
+              full: "https://jcb.lunaimaging.com/luna/servlet/iiif/JCB~1~1~621~230139/full/1400,/0/default.jpg",
+              americanaUrl: "https://americana.jcblibrary.org/search/object/jcbcap-jcb-1-1-621-230139/",
+            },
+          ],
+        },
+        {
+          label: "Jamaica & St. Vincent · Maroon war, settlement & treaty",
+          note: "Views of the Jamaican Maroons and their treaties, and one often-relabeled treaty scene.",
+          items: [
+            {
+              jcb: true,
+              id: "jam-1800-trelawney-town-chief-residence-maroons",
+              title: "Trelawney Town, the Chief Residence of the Maroons",
+              year: "1800",
+              creator: "Edward Dayes (1763-1804), del.; engr. James Sargant Storer (1771-1853)",
+              medium: "engraving",
+              region: "Trelawney Town, Jamaica",
+              source: "Bryan Edwards, History of the British colonies in the West Indies, v. 1, London, 1801",
+              dimensions: "16.2 × 16.5 cm",
+              caption: "Trelawney Town attacked by mounted men and defended by Maroons — a Second Maroon War view of “the Maroon mode of fighting.”",
+              src: "https://jcb.lunaimaging.com/luna/servlet/iiif/JCB~1~1~3479~5550004/full/600,/0/default.jpg",
+              full: "https://jcb.lunaimaging.com/luna/servlet/iiif/JCB~1~1~3479~5550004/full/1400,/0/default.jpg",
+              americanaUrl: "https://americana.jcblibrary.org/search/object/jcbcap-jcb-1-1-3479-5550004/",
+            },
+            {
+              jcb: true,
+              id: "jam-1801-pacification-with-the-maroon-negroes",
+              title: "Pacification with the Maroon Negroes",
+              year: "1801",
+              creator: "Agostino Brunias (1730-1796), drawn from the life; engr. Scott",
+              medium: "engraving",
+              region: "St. Vincent (cataloged as Maroons — see note)",
+              source: "Bryan Edwards, History of the British colonies in the West Indies, v. 1, London, 1801",
+              dimensions: "20.1 × 16.7 cm",
+              caption: "A treaty / pacification scene after Brunias.",
+              historicalNote:
+                "The cataloged title names the Maroons, but JCB notes that this scene is thought to depict the 1773 British–Black Carib treaty on St. Vincent rather than Jamaica; the plate was also reused to illustrate maroon confrontations in Jamaica and Dominica.",
+              src: "https://jcb.lunaimaging.com/luna/servlet/iiif/JCB~1~1~1923~3030003/full/600,/0/default.jpg",
+              full: "https://jcb.lunaimaging.com/luna/servlet/iiif/JCB~1~1~1923~3030003/full/1400,/0/default.jpg",
+              americanaUrl: "https://americana.jcblibrary.org/search/object/jcbcap-jcb-1-1-1923-3030003/",
+            },
+            {
+              jcb: true,
+              id: "jam-1803-old-cudjoe-making-peace",
+              title: "Old Cudjoe making peace",
+              year: "1803",
+              creator: "Joseph Smith, del. et sculp.; landscape by E. Smith",
+              medium: "engraving",
+              region: "Jamaica",
+              source: "R. C. Dallas, The history of the Maroons, London, 1802 (frontispiece)",
+              dimensions: "16.1 × 10.6 cm",
+              caption: "Cudjoe (Kojo) meets a European man near a cave — tied by JCB notes to the 1738 treaty near Peace Cave.",
+              src: "https://jcb.lunaimaging.com/luna/servlet/iiif/JCB~1~1~570~230073/full/600,/0/default.jpg",
+              full: "https://jcb.lunaimaging.com/luna/servlet/iiif/JCB~1~1~570~230073/full/1400,/0/default.jpg",
+              americanaUrl: "https://americana.jcblibrary.org/search/object/jcbcap-jcb-1-1-570-230073/",
+            },
+            {
+              jcb: true,
+              id: "jam-1817-trelawney-stad-der-maron-negers",
+              title: "Trelawney, Stad der Maron Negers op Jamaica",
+              year: "1817",
+              creator: "Daniel I. Veelwaard (1766-1851), sculp.",
+              medium: "etching and engraving",
+              region: "Trelawney Town, Jamaica",
+              source: "E. A. W. von Zimmermann, De aarde en hare bewoners, Haarlem, 1817",
+              dimensions: "9 × 13.9 cm",
+              caption: "The Maroon village of Trelawney — dwellings, hunting, animals, riders: a settlement shown as a lived place, not only a battlefield.",
+              src: "https://jcb.lunaimaging.com/luna/servlet/iiif/JCB~1~1~2071~3380001/full/600,/0/default.jpg",
+              full: "https://jcb.lunaimaging.com/luna/servlet/iiif/JCB~1~1~2071~3380001/full/1400,/0/default.jpg",
+              americanaUrl: "https://americana.jcblibrary.org/search/object/jcbcap-jcb-1-1-2071-3380001/",
+            },
+          ],
+        },
+        {
+          label: "Antigua · After emancipation",
+          note: "Two of six colored lithographs the Ladies' Society issued after emancipation; JCB notes the views derive from William Clark's 1823 Ten views in the island of Antigua.",
+          items: [
+            {
+              jcb: true,
+              id: "ant-1833-37-post-emancipation-life-1-holeing-a-cane-piece",
+              title: "Post-emancipation life, No. 1: Holeing a cane-piece",
+              year: "1833-1837",
+              creator: "Ladies' Society for Promoting the Early Education of Negro Children, London",
+              medium: "colored lithograph",
+              region: "Antigua, British West Indies",
+              source: "[Post-emancipation life], London, Infant School Society Depository, 1833–37 (plate 1 of 6)",
+              dimensions: "plate 29 × 40 cm",
+              caption: "Field labor “holeing a cane-piece.” JCB notes the image shows field work while the letterpress describes the workers as emancipated.",
+              src: "https://jcb.lunaimaging.com/luna/servlet/iiif/JCB~3~3~26936~115921071page0/full/600,/0/default.jpg",
+              full: "https://jcb.lunaimaging.com/luna/servlet/iiif/JCB~3~3~26936~115921071page0/full/1400,/0/default.jpg",
+              americanaUrl: "https://americana.jcblibrary.org/search/object/jcbcap-991006289159706966-postemancipation00ladi/",
+            },
+            {
+              jcb: true,
+              id: "ant-1833-37-post-emancipation-life-6-shipping-sugar",
+              title: "Post-emancipation life, No. 6: Shipping sugar",
+              year: "1833-1837",
+              creator: "Ladies' Society for Promoting the Early Education of Negro Children, London",
+              medium: "colored lithograph",
+              region: "Antigua, British West Indies",
+              source: "[Post-emancipation life], London, Infant School Society Depository, 1833–37 (plate 6 of 6)",
+              dimensions: "plate 29 × 40 cm",
+              caption: "Hogsheads of sugar rolled to boats for shipment — plantation labor linked to Atlantic trade after emancipation.",
+              src: "https://jcb.lunaimaging.com/luna/servlet/iiif/JCB~3~3~26936~115921071page30/full/600,/0/default.jpg",
+              full: "https://jcb.lunaimaging.com/luna/servlet/iiif/JCB~3~3~26936~115921071page30/full/1400,/0/default.jpg",
+              americanaUrl: "https://americana.jcblibrary.org/search/object/jcbcap-991006289159706966-postemancipation00ladi/",
+            },
+          ],
+        },
+      ],
     },
   ],
 };
