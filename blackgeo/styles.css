@@ -1242,5 +1242,6 @@ button.chapter:hover { background: rgba(200, 151, 58, 0.16); }
 
 @media (prefers-reduced-motion: reduce) {
   .placard, .scrim, .card { transition: none; }
-  .bg-inception .bgi-halo { animation: none; opacity: 0.35; }
+  .bg-inception .bgi-halo,
+  .bg-collection .bgc-halo { animation: none; opacity: 0.35; }
 }

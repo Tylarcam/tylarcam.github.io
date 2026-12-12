@@ -214,8 +214,15 @@
     if (state.era && site.eraTag !== state.era) return false;
     if (state.stateF && site.state !== state.stateF) return false;
     if (state.search) {
-      var hay = [site.name, site.city, site.stateName, site.subtitle, site.era,
-        site.themes.join(" "), site.context, site.whatIMade].join(" ").toLowerCase();
+      var parts = [site.name, site.city, site.stateName, site.subtitle, site.era,
+        site.themes.join(" "), site.context, site.whatIMade, site.intro];
+      // Collections carry their places in the intro and the JCB groups, so fold
+      // those (and item titles/regions) into the search text.
+      (site.jcbGroups || []).forEach(function (g) {
+        parts.push(g.label);
+        (g.items || []).forEach(function (im) { parts.push(im.title, im.region); });
+      });
+      var hay = parts.join(" ").toLowerCase();
       if (hay.indexOf(state.search.toLowerCase()) === -1) return false;
     }
     return true;

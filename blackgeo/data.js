@@ -229,7 +229,7 @@ window.BLACKGEO = {
       // attribution. All five fields follow the project's jcbRights.
       jcbPlans: {
         intro:
-          "Three colonial plans of New Orleans trace the city edge where enslaved and free Africans gathered at Congo Square — from the first French grid (1744), to the fortified capital (1753), to the Louisiana Purchase-year plan and its first expansion beyond the Vieux Carré (1804).",
+          "Three colonial plans of New Orleans trace the city edge where enslaved and free Africans gathered at Congo Square — from the first French grid (1744), to the fortified capital (1753), to the post–Louisiana Purchase plan and its first expansion beyond the Vieux Carré (1804).",
         progression: [
           {
             jcb: true,
