@@ -6,11 +6,16 @@
   "use strict";
 
   var DATA = window.BLACKGEO;
+  var RIGHTS = DATA.project.jcbRights || {};
   // Canonical order: the Inception (unnumbered) first, then the enumerated
-  // dissertation sites by their number (01, 02, 03).
+  // dissertation sites by their number (01, 02, 03), then archive collections.
+  function kindRank(s) {
+    if (s.kind === "inception") return 0;
+    if (s.kind === "collection") return 2;
+    return 1;
+  }
   var SITES = DATA.sites.slice().sort(function (a, b) {
-    var ak = a.kind === "inception" ? 0 : 1;
-    var bk = b.kind === "inception" ? 0 : 1;
+    var ak = kindRank(a), bk = kindRank(b);
     if (ak !== bk) return ak - bk;
     return (a.num || 0) - (b.num || 0);
   });
@@ -61,6 +66,7 @@
     forest: "#24402e",
     ink: "#2b2a28",
     inception: "#c8973a",
+    archive: "#3a2a4e",
   };
 
   // Small inline compass-star badge reused in the sidebar, archive card, and placard.
@@ -99,6 +105,37 @@
       .replace(/"/g, "&quot;");
   }
   function uniq(list) { return list.filter(function (v, i) { return list.indexOf(v) === i; }); }
+  function isRemote(src) { return /^https?:\/\//.test(src || ""); }
+
+  /* ---- JCB (John Carter Brown Library) attribution helpers ------------- */
+  // Credit line + CC BY 4.0 (linking to the JCB permissions page) + a link to
+  // the item's Americana catalog page. Reused by the lightbox and plan stepper.
+  function jcbCreditHTML(im) {
+    var parts = [];
+    parts.push('<span class="jcb-credit-line">' + esc(RIGHTS.creditLine) + "</span>");
+    parts.push(
+      '<a class="jcb-lic" href="' + esc(RIGHTS.licenseUrl) + '" target="_blank" ' +
+      'rel="noopener noreferrer license" title="John Carter Brown Library permissions · CC BY 4.0">' +
+      esc(RIGHTS.license) + "</a>"
+    );
+    if (im && im.americanaUrl) {
+      parts.push(
+        '<a class="jcb-view" href="' + esc(im.americanaUrl) + '" target="_blank" ' +
+        'rel="noopener noreferrer">' +
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><path d="M15 3h6v6M10 14 21 3"/></svg>' +
+        "View at JCB</a>"
+      );
+    }
+    return '<span class="jcb-credit">' + parts.join("") + "</span>";
+  }
+  // "Year · creator · medium" subline for a JCB record (fields shown only when set).
+  function jcbMetaLine(im) {
+    var bits = [];
+    if (im.year) bits.push(esc(im.year));
+    if (im.creator) bits.push(esc(im.creator));
+    if (im.medium) bits.push(esc(im.medium));
+    return bits.join(" · ");
+  }
   function fmtCoord(c) {
     var lng = c[0], lat = c[1];
     return Math.abs(lat).toFixed(4) + "° " + (lat >= 0 ? "N" : "S") + ", " +
@@ -122,12 +159,29 @@
         '<circle cx="22" cy="20" r="2.6" fill="#c8973a"/>' +
       "</svg>";
   }
+  // Archive-collection marker — a rounded medallion with a four-panel archive
+  // glyph, distinct from the teardrop site pins and the gold inception star.
+  function collectionMarkerHTML() {
+    return '<span class="bgc-halo" aria-hidden="true"></span>' +
+      '<svg class="bgc-medallion" viewBox="0 0 44 44" aria-hidden="true">' +
+        '<rect x="3" y="3" width="38" height="38" rx="11" fill="#3a2a4e" stroke="#f3eee2" stroke-width="2.3"/>' +
+        '<g stroke="#f3eee2" stroke-width="2.1" fill="none" stroke-linecap="round" stroke-linejoin="round">' +
+          '<rect x="12.5" y="12.5" width="7.5" height="7.5" rx="1.4"/>' +
+          '<rect x="24" y="12.5" width="7.5" height="7.5" rx="1.4"/>' +
+          '<rect x="12.5" y="24" width="7.5" height="7.5" rx="1.4"/>' +
+          '<rect x="24" y="24" width="7.5" height="7.5" rx="1.4"/>' +
+        "</g></svg>";
+  }
   function buildMarkers() {
     SITES.forEach(function (site) {
       var node, anchor;
       if (site.kind === "inception") {
         node = el("div", "bg-pin bg-inception");
         node.innerHTML = inceptionMarkerHTML();
+        anchor = "center";
+      } else if (site.kind === "collection") {
+        node = el("div", "bg-pin bg-collection");
+        node.innerHTML = collectionMarkerHTML();
         anchor = "center";
       } else {
         node = el("div", "bg-pin");
@@ -138,8 +192,10 @@
       node.setAttribute("role", "button");
       node.setAttribute("tabindex", "0");
       node.setAttribute("aria-label",
-        (site.kind === "inception" ? "Inception · " : "Site " + site.num + " · ") +
-        site.name + ", " + site.city + ", " + site.stateName);
+        (site.kind === "inception" ? "Inception · "
+          : site.kind === "collection" ? "Archive collection · "
+          : "Site " + site.num + " · ") +
+        site.name + (site.stateName ? ", " + site.city + ", " + site.stateName : ", " + site.city));
       node.title = site.name;
       node.addEventListener("click", function (e) { e.stopPropagation(); selectSite(site.id, true); });
       node.addEventListener("keydown", function (e) {
@@ -212,24 +268,30 @@
   /* ---- Rail list ------------------------------------------------------- */
   function renderItem(site) {
     var isIncept = site.kind === "inception";
+    var isColl = site.kind === "collection";
     var item = el("button", "rail-item" +
       (isIncept ? " rail-item--inception" : "") +
+      (isColl ? " rail-item--collection" : "") +
       (site.id === state.activeId ? " is-active" : ""));
     item.type = "button";
     var numHTML = isIncept
       ? '<span class="rail-item-num incept"><span class="rail-incept-star">' +
           inceptionBadgeSVG() + "</span>Inception</span>"
       : '<span class="rail-item-num">' + esc(site.siteLabel) + "</span>";
+    var loc = site.stateName && site.state
+      ? esc(site.city) + ", " + esc(site.state)
+      : esc(site.city);
     item.innerHTML =
       '<span class="rail-thumb-wrap">' +
-        '<img class="rail-thumb" src="' + esc(site.heroImage) + '" alt="" loading="lazy" />' +
+        '<img class="rail-thumb" src="' + esc(site.heroImage) + '" alt="" loading="lazy"' +
+          (isRemote(site.heroImage) ? ' referrerpolicy="no-referrer"' : "") + " />" +
         (isIncept ? '<span class="rail-thumb-badge">' + inceptionBadgeSVG() + "</span>" : "") +
       "</span>" +
       '<span class="rail-item-body">' +
         numHTML +
         '<span class="rail-item-name">' + esc(site.name) + "</span>" +
         '<span class="rail-item-meta">' +
-          "<span>" + esc(site.city) + ", " + esc(site.state) + "</span>" +
+          "<span>" + loc + "</span>" +
           '<span class="dot">·</span><span>' + esc(site.era) + "</span>" +
         "</span>" +
       "</span>";
@@ -244,7 +306,10 @@
       return;
     }
     var incept = state.filtered.filter(function (s) { return s.kind === "inception"; });
-    var diss = state.filtered.filter(function (s) { return s.kind !== "inception"; });
+    var diss = state.filtered.filter(function (s) {
+      return s.kind !== "inception" && s.kind !== "collection";
+    });
+    var coll = state.filtered.filter(function (s) { return s.kind === "collection"; });
 
     if (incept.length) {
       list.appendChild(el("div", "rail-group", "Inception"));
@@ -253,6 +318,10 @@
     if (diss.length) {
       list.appendChild(el("div", "rail-group rail-group--diss", "Dissertation Sites"));
       diss.forEach(function (s) { list.appendChild(renderItem(s)); });
+    }
+    if (coll.length) {
+      list.appendChild(el("div", "rail-group rail-group--coll", "Atlantic Archive"));
+      coll.forEach(function (s) { list.appendChild(renderItem(s)); });
     }
   }
 
@@ -264,25 +333,34 @@
       grid.appendChild(el("div", "rail-empty", "No sites match these filters."));
       return;
     }
+    var ARCHIVE_GLYPH =
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>';
     state.filtered.forEach(function (site) {
       var isIncept = site.kind === "inception";
-      var card = el("button", "card" + (isIncept ? " card--inception" : ""));
+      var isColl = site.kind === "collection";
+      var card = el("button", "card" +
+        (isIncept ? " card--inception" : "") +
+        (isColl ? " card--collection" : ""));
       card.type = "button";
       var themes = site.themes.map(function (t) {
         return '<span class="theme-tag">' + esc(t) + "</span>";
       }).join("");
       var tag = isIncept
         ? '<span class="card-tag card-tag--inception">' + inceptionBadgeSVG() + "Inception</span>"
+        : isColl
+        ? '<span class="card-tag card-tag--collection">' + ARCHIVE_GLYPH + esc(site.siteLabel) + "</span>"
         : '<span class="card-tag">' + esc(site.siteLabel) + "</span>";
+      var loc = site.stateName ? esc(site.city) + ", " + esc(site.stateName) : esc(site.city);
       card.innerHTML =
         '<span class="card-media">' +
           tag +
-          '<img src="' + esc(site.heroImage) + '" alt="" loading="lazy" />' +
+          '<img src="' + esc(site.heroImage) + '" alt="" loading="lazy"' +
+            (isRemote(site.heroImage) ? ' referrerpolicy="no-referrer"' : "") + " />" +
         "</span>" +
         '<span class="card-body">' +
           '<span class="card-num">' + esc(site.eraTag) + "</span>" +
           '<span class="card-name">' + esc(site.name) + "</span>" +
-          '<span class="card-loc">' + esc(site.city) + ", " + esc(site.stateName) + "</span>" +
+          '<span class="card-loc">' + loc + "</span>" +
           '<span class="card-themes">' + themes + "</span>" +
         "</span>";
       card.addEventListener("click", function () {
@@ -591,49 +669,202 @@
   var SLOT_SVG =
     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m3 15 5-4 4 3 3-2 6 5"/><circle cx="9" cy="9" r="1.4"/></svg>';
 
-  function galleryHTML(site) {
-    var imgs = site.images || [];
-    if (!imgs.length) return "";
-    var target = Math.max(4, Math.ceil(imgs.length / 2) * 2);
-    var cells = imgs.map(function (im, i) {
-      return (
-        '<button class="gal-cell" type="button" data-idx="' + i + '" ' +
-          'aria-label="View archive image: ' + esc(im.caption || "") + '">' +
-          '<img src="' + esc(im.src) + '" alt="' + esc(im.caption || "") + '" loading="lazy" />' +
-          '<span class="gal-zoom" aria-hidden="true">' + ZOOM_SVG + "</span>" +
-          '<span class="gal-cap">' + esc(im.caption || "") + "</span>" +
-        "</button>"
-      );
-    }).join("");
-    for (var j = imgs.length; j < target; j++) {
-      cells +=
-        '<div class="gal-cell gal-slot" aria-hidden="true">' +
-          '<span class="slot-ic">' + SLOT_SVG + "</span>" +
-          '<span class="slot-label">Archive slot</span>' +
-        "</div>";
-    }
+  // Each placard render registers its image arrays here, keyed by a block id
+  // stamped onto the cells, so the lightbox can open any block by id + index:
+  // site photos, Congo Square JCB plans, the plan stepper, or collection groups.
+  var galleries = {};
+  var gallerySeq = 0;
+  function resetGalleries() { galleries = {}; gallerySeq = 0; }
+  function registerGallery(images, defaultCredit) {
+    var id = "gal" + gallerySeq++;
+    galleries[id] = { images: images, credit: defaultCredit || "" };
+    return id;
+  }
+
+  function cellHTML(blockId, im, i) {
+    var isJcb = im.jcb;
+    var label = isJcb ? (im.title + (im.year ? " (" + im.year + ")" : "")) : (im.caption || "");
+    var cap = isJcb ? (im.title + (im.year ? " · " + im.year : "")) : (im.caption || "");
     return (
-      '<div class="section-h">Archive Gallery</div>' +
-      '<div class="gallery">' + cells + "</div>" +
-      '<div class="gallery-note">' +
-        imgs.length + (imgs.length === 1 ? " archived photograph" : " archived photographs") +
-        " · select a photograph to view it full size. Empty slots fill as more imagery is added." +
+      '<button class="gal-cell' + (isJcb ? " gal-cell--jcb" : "") + '" type="button" ' +
+        'data-gal="' + blockId + '" data-idx="' + i + '" ' +
+        'aria-label="View image: ' + esc(label) + '">' +
+        '<img src="' + esc(im.src) + '" alt="' + esc(label) + '" loading="lazy"' +
+          (isRemote(im.src) ? ' referrerpolicy="no-referrer"' : "") + " />" +
+        '<span class="gal-zoom" aria-hidden="true">' + ZOOM_SVG + "</span>" +
+        '<span class="gal-cap">' + esc(cap) + "</span>" +
+        (isJcb ? '<span class="gal-jcb-badge" aria-hidden="true">JCB</span>' : "") +
+      "</button>"
+    );
+  }
+  function slotHTML() {
+    return (
+      '<div class="gal-cell gal-slot" aria-hidden="true">' +
+        '<span class="slot-ic">' + SLOT_SVG + "</span>" +
+        '<span class="slot-label">Archive slot</span>' +
       "</div>"
     );
   }
 
-  function wireGallery(site) {
-    document.querySelectorAll("#pl-body .gal-cell[data-idx]").forEach(function (cell) {
+  // Generic gallery block. opts: { title, note, pad, credit, cls }
+  function galleryBlockHTML(images, opts) {
+    opts = opts || {};
+    if (!images || !images.length) return "";
+    var blockId = registerGallery(images, opts.credit);
+    var cells = images.map(function (im, i) { return cellHTML(blockId, im, i); }).join("");
+    if (opts.pad) {
+      var target = Math.max(4, Math.ceil(images.length / 2) * 2);
+      for (var j = images.length; j < target; j++) cells += slotHTML();
+    }
+    return (
+      (opts.title ? '<div class="section-h">' + esc(opts.title) + "</div>" : "") +
+      (opts.note && opts.noteLead ? '<div class="gallery-lead">' + opts.note + "</div>" : "") +
+      '<div class="gallery' + (opts.cls ? " " + opts.cls : "") + '">' + cells + "</div>" +
+      (opts.note && !opts.noteLead ? '<div class="gallery-note">' + opts.note + "</div>" : "")
+    );
+  }
+
+  // The existing per-site photo gallery (local imagery, padded with slots).
+  function photoGalleryHTML(site) {
+    var imgs = site.images || [];
+    if (!imgs.length) return "";
+    return galleryBlockHTML(imgs, {
+      title: "Archive Gallery",
+      pad: true,
+      credit: site.provenance || "",
+      note: imgs.length + (imgs.length === 1 ? " archived photograph" : " archived photographs") +
+        " · select a photograph to view it full size. Empty slots fill as more imagery is added.",
+    });
+  }
+
+  // Grouped JCB galleries for the Atlantic Fugitivity collection placard.
+  function jcbGroupsHTML(site) {
+    return (site.jcbGroups || []).map(function (g) {
+      return galleryBlockHTML(g.items, {
+        title: g.label,
+        cls: "gallery--jcb",
+        note: g.note ? esc(g.note) : "",
+        noteLead: true,
+      });
+    }).join("");
+  }
+
+  function wireGalleries() {
+    document.querySelectorAll("#pl-body .gal-cell[data-gal]").forEach(function (cell) {
       cell.addEventListener("click", function () {
-        openLightbox(site, Number(cell.getAttribute("data-idx")));
+        openLightbox(cell.getAttribute("data-gal"), Number(cell.getAttribute("data-idx")));
       });
     });
   }
 
-  var lb = { images: [], idx: 0 };
-  function openLightbox(site, idx) {
-    lb.images = site.images || [];
-    lb.credit = site.provenance || "";
+  // Shared CC BY 4.0 / credit note shown under a JCB section.
+  function jcbRightsNoteHTML() {
+    return (
+      '<div class="jcb-rights-note">' + esc(RIGHTS.note || "") + " " +
+      '<a href="' + esc(RIGHTS.licenseUrl) + '" target="_blank" rel="noopener noreferrer license">' +
+      esc(RIGHTS.creditLine) + " · " + esc(RIGHTS.license) + "</a>." +
+      "</div>"
+    );
+  }
+
+  // Congo Square's colonial-plans section: chronological stepper + the wider
+  // regional sheet, both from the John Carter Brown Library (CC BY 4.0). Returns
+  // "" for any site without a jcbPlans block, so existing sites are unaffected.
+  function jcbPlansSectionHTML(site) {
+    var jp = site.jcbPlans;
+    if (!jp || !jp.progression || !jp.progression.length) return "";
+    var html = '<div class="section-h">Historical plans · ' + esc(RIGHTS.institution) + "</div>";
+    if (jp.intro) html += '<p class="context">' + esc(jp.intro) + "</p>";
+    html += planStepperHTML(jp.progression);
+    if (jp.regional && jp.regional.length) {
+      html += '<div class="plan-regional-h">Regional context</div>' +
+        galleryBlockHTML(jp.regional, { cls: "gallery--jcb gallery--regional" });
+    }
+    html += jcbRightsNoteHTML();
+    return html;
+  }
+
+  /* ---- Plan stepper (Congo Square historical plans) -------------------- */
+  // Steps through the chronological New Orleans city-plan progression
+  // (1744 → 1753 → 1804). Clicking the plate opens the lightbox for zoom.
+  function planStepperHTML(plans) {
+    var blockId = registerGallery(plans, RIGHTS.creditLine);
+    var dots = plans.map(function (p, i) {
+      return '<button class="plan-dot" type="button" data-plan-idx="' + i + '" ' +
+        'aria-label="Show the ' + esc(p.year) + ' plan"><span>' + esc(p.year) + "</span></button>";
+    }).join('<span class="plan-arrow" aria-hidden="true">→</span>');
+    return (
+      '<div class="plan-stepper" data-plan-gal="' + blockId + '">' +
+        '<div class="plan-stage">' +
+          '<button class="plan-fig" type="button" data-plan-open ' +
+            'aria-label="Open the historical plan full size">' +
+            '<img class="plan-img" alt="" referrerpolicy="no-referrer" />' +
+            '<span class="gal-zoom" aria-hidden="true">' + ZOOM_SVG + "</span>" +
+          "</button>" +
+        "</div>" +
+        '<div class="plan-info">' +
+          '<div class="plan-yeartitle">' +
+            '<span class="plan-year" data-plan-year></span>' +
+            '<span class="plan-title" data-plan-title></span>' +
+          "</div>" +
+          '<div class="plan-metaline" data-plan-meta></div>' +
+          '<p class="plan-desc" data-plan-desc></p>' +
+          '<div class="jcb-attrib" data-plan-attrib></div>' +
+        "</div>" +
+        '<div class="plan-controls">' +
+          '<button class="plan-nav plan-prev" type="button" aria-label="Previous plan">' +
+            '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>' +
+          "</button>" +
+          '<div class="plan-dots">' + dots + "</div>" +
+          '<button class="plan-nav plan-next" type="button" aria-label="Next plan">' +
+            '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>' +
+          "</button>" +
+        "</div>" +
+      "</div>"
+    );
+  }
+  function wirePlanStepper(plans) {
+    var root = document.querySelector("#pl-body .plan-stepper");
+    if (!root) return;
+    var blockId = root.getAttribute("data-plan-gal");
+    var idx = 0;
+    var img = root.querySelector(".plan-img");
+    var yearEl = root.querySelector("[data-plan-year]");
+    var titleEl = root.querySelector("[data-plan-title]");
+    var metaEl = root.querySelector("[data-plan-meta]");
+    var descEl = root.querySelector("[data-plan-desc]");
+    var attribEl = root.querySelector("[data-plan-attrib]");
+    var dots = [].slice.call(root.querySelectorAll(".plan-dot"));
+    function paint() {
+      var p = plans[idx];
+      img.src = p.src;
+      img.alt = (p.titleFull || p.title) + " (" + p.year + ")";
+      yearEl.textContent = p.year;
+      titleEl.textContent = p.titleFull || p.title;
+      metaEl.textContent = jcbMetaLine({ creator: p.creator, medium: p.medium });
+      descEl.textContent = p.caption || "";
+      attribEl.innerHTML = jcbCreditHTML(p);
+      dots.forEach(function (d, i) { d.setAttribute("aria-current", i === idx ? "true" : "false"); });
+    }
+    function step(dir) { idx = (idx + dir + plans.length) % plans.length; paint(); }
+    root.querySelector(".plan-prev").addEventListener("click", function () { step(-1); });
+    root.querySelector(".plan-next").addEventListener("click", function () { step(1); });
+    dots.forEach(function (d) {
+      d.addEventListener("click", function () { idx = Number(d.getAttribute("data-plan-idx")); paint(); });
+    });
+    root.querySelector("[data-plan-open]").addEventListener("click", function () {
+      openLightbox(blockId, idx);
+    });
+    paint();
+  }
+
+  /* ---- Lightbox -------------------------------------------------------- */
+  var lb = { images: [], idx: 0, credit: "" };
+  function openLightbox(blockId, idx) {
+    var block = galleries[blockId];
+    if (!block) return;
+    lb.images = block.images || [];
+    lb.credit = block.credit || "";
     lb.idx = idx;
     renderLightbox();
     $("#lightbox").classList.add("open");
@@ -642,13 +873,37 @@
   function renderLightbox() {
     var im = lb.images[lb.idx];
     if (!im) return;
-    $("#lb-img").src = im.src;
-    $("#lb-img").alt = im.caption || "";
-    $("#lb-cap").textContent = im.caption || "";
-    var credit = im.credit || lb.credit || "";
-    var cEl = $("#lb-credit");
-    cEl.textContent = credit ? "Credit · " + credit : "";
-    cEl.style.display = credit ? "" : "none";
+    var imgEl = $("#lb-img");
+    var metaEl = $("#lb-meta");
+    var capEl = $("#lb-cap");
+    var creditEl = $("#lb-credit");
+    if (im.jcb) {
+      imgEl.referrerPolicy = "no-referrer";
+      imgEl.src = im.full || im.src;
+      imgEl.alt = (im.titleFull || im.title || "") + " (" + im.year + ")";
+      capEl.textContent = (im.titleFull || im.title || "") + (im.year ? " · " + im.year : "");
+      var bits = [];
+      var ml = jcbMetaLine({ creator: im.creator, medium: im.medium });
+      if (ml) bits.push(esc(ml));
+      if (im.region) bits.push(esc(im.region));
+      if (im.source) bits.push(esc(im.source));
+      var metaHTML = bits.join('<span class="lb-sep">·</span>');
+      if (im.historicalNote) metaHTML += '<span class="lb-note">' + esc(im.historicalNote) + "</span>";
+      metaEl.innerHTML = metaHTML;
+      metaEl.style.display = "";
+      creditEl.innerHTML = jcbCreditHTML(im);
+      creditEl.style.display = "";
+    } else {
+      imgEl.referrerPolicy = isRemote(im.src) ? "no-referrer" : "";
+      imgEl.src = im.src;
+      imgEl.alt = im.caption || "";
+      capEl.textContent = im.caption || "";
+      metaEl.innerHTML = "";
+      metaEl.style.display = "none";
+      var credit = im.credit || lb.credit || "";
+      creditEl.textContent = credit ? "Credit · " + credit : "";
+      creditEl.style.display = credit ? "" : "none";
+    }
     $("#lb-count").textContent = (lb.idx + 1) + " / " + lb.images.length;
     var multi = lb.images.length > 1;
     $("#lb-prev").style.display = multi ? "" : "none";
@@ -663,80 +918,107 @@
 
   /* ---- Placard --------------------------------------------------------- */
   function renderPlacard(site) {
+    resetGalleries();
+    var isColl = site.kind === "collection";
+    var isIncept = site.kind === "inception";
+
     $("#pl-hero").src = site.heroImage;
     $("#pl-hero").alt = site.name;
+    $("#pl-hero").referrerPolicy = isRemote(site.heroImage) ? "no-referrer" : "";
     $("#pl-herocap").textContent = site.heroCaption || (site.name + " · " + site.city);
 
     var themes = site.themes.map(function (t) {
       return '<span class="meta-pill">' + esc(t) + "</span>";
     }).join("");
 
-    var quote = "";
-    if (site.quote) {
-      quote =
-        '<div class="rule"><span>❖</span></div>' +
-        '<blockquote class="quote">' + esc(site.quote.text) + "</blockquote>" +
-        '<div class="quote-attr">— ' + esc(site.quote.attribution) + "</div>";
-    }
-
-    var gallery = galleryHTML(site);
-
-    var ext = "";
-    if (site.external) {
-      ext =
-        '<a class="ext-link" href="' + esc(site.external.url) + '" target="_blank" rel="noopener noreferrer">' +
-        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><path d="M15 3h6v6M10 14 21 3"/></svg>' +
-        esc(site.external.label) + "</a>";
-    }
-
-    var nrhp = site.nrhp ? '<div class="nrhp">' + esc(site.nrhp) + "</div>" : "";
-    var note = site.contentNote ? '<div class="contentnote">' + esc(site.contentNote) + "</div>" : "";
-
     // Stop any audio still playing from a previously open placard.
     if (currentAudio) { try { currentAudio.pause(); } catch (e) {} currentAudio = null; }
 
-    var kicker = site.kind === "inception"
+    var kicker = isIncept
       ? '<div class="placard-kicker placard-kicker--inception">' +
           '<span class="placard-incept-badge">' + inceptionBadgeSVG() + "</span>" +
           "Inception · " + esc(site.subtitle) + "</div>"
+      : isColl
+      ? '<div class="placard-kicker placard-kicker--collection"><span class="seg"></span>' +
+          esc(site.siteLabel) + " · " + esc(site.subtitle) + "</div>"
       : '<div class="placard-kicker"><span class="seg"></span>' + esc(site.siteLabel) +
           " · " + esc(site.subtitle) + "</div>";
 
-    $("#pl-body").innerHTML =
+    var subLoc = site.stateName ? esc(site.city) + ", " + esc(site.stateName) : esc(site.city);
+
+    var head =
       kicker +
       '<h2 class="placard-name">' + esc(site.name) + "</h2>" +
-      '<div class="placard-sub">' + esc(site.city) + ", " + esc(site.stateName) + "</div>" +
-
+      '<div class="placard-sub">' + subLoc + "</div>" +
       '<div class="placard-meta">' +
         '<span class="meta-pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M8 12h8M12 8v8" opacity="0"/><path d="M3 12h18M12 3c3 3 3 15 0 18-3-3-3-15 0-18Z"/></svg>' + esc(site.era) + "</span>" +
         themes +
       "</div>" +
-      '<div class="meta-coord">⌖ ' + fmtCoord(site.coordinates) + "</div>" +
+      '<div class="meta-coord">⌖ ' + fmtCoord(site.coordinates) + "</div>";
 
-      '<div class="badge-steward">' +
-        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 6v5c0 5 3.4 8.3 8 10 4.6-1.7 8-5 8-10V6l-8-3Z"/><path d="m9 12 2 2 4-4"/></svg>' +
-        "<div><b>Community-stewarded</b>" +
-          "<p>" + esc(site.provenance || "Held with the community it belongs to.") +
-          " · Status: " + esc(site.status) + "</p></div>" +
-      "</div>" +
+    var body;
+    if (isColl) {
+      // Archive collection: provenance badge, intro, grouped JCB galleries, rights.
+      body =
+        head +
+        '<div class="badge-steward badge-steward--archive">' +
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 0 1 2-2h7v18H6a2 2 0 0 0-2 2V5Z"/><path d="M13 3h5a2 2 0 0 1 2 2v16a2 2 0 0 0-2-2h-5"/><path d="M8 7h2M8 11h2"/></svg>' +
+          "<div><b>Archive collection · " + esc(RIGHTS.institution) + "</b>" +
+            "<p>" + esc(site.provenance || "") + " · " + esc(site.status) + "</p></div>" +
+        "</div>" +
+        (site.intro ? '<p class="context">' + esc(site.intro) + "</p>" : "") +
+        jcbGroupsHTML(site) +
+        jcbRightsNoteHTML();
+    } else {
+      // Dissertation site / inception.
+      var quote = "";
+      if (site.quote) {
+        quote =
+          '<div class="rule"><span>❖</span></div>' +
+          '<blockquote class="quote">' + esc(site.quote.text) + "</blockquote>" +
+          '<div class="quote-attr">— ' + esc(site.quote.attribution) + "</div>";
+      }
+      var ext = "";
+      if (site.external) {
+        ext =
+          '<a class="ext-link" href="' + esc(site.external.url) + '" target="_blank" rel="noopener noreferrer">' +
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><path d="M15 3h6v6M10 14 21 3"/></svg>' +
+          esc(site.external.label) + "</a>";
+      }
+      var nrhp = site.nrhp ? '<div class="nrhp">' + esc(site.nrhp) + "</div>" : "";
+      var note = site.contentNote ? '<div class="contentnote">' + esc(site.contentNote) + "</div>" : "";
+      var made = site.whatIMade
+        ? '<div class="section-h">What was made</div><p class="made">' + esc(site.whatIMade) + "</p>"
+        : "";
+      var context = site.context
+        ? '<div class="section-h">Historical context</div><p class="context">' + esc(site.context) + "</p>" + nrhp + note
+        : "";
+      var oral = site.episode
+        ? '<div class="section-h">Oral history · Soundcestral Remembrance</div>' + episodeHTML(site)
+        : "";
 
-      '<div class="section-h">What was made</div>' +
-      '<p class="made">' + esc(site.whatIMade) + "</p>" +
+      body =
+        head +
+        '<div class="badge-steward">' +
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 6v5c0 5 3.4 8.3 8 10 4.6-1.7 8-5 8-10V6l-8-3Z"/><path d="m9 12 2 2 4-4"/></svg>' +
+          "<div><b>Community-stewarded</b>" +
+            "<p>" + esc(site.provenance || "Held with the community it belongs to.") +
+            " · Status: " + esc(site.status) + "</p></div>" +
+        "</div>" +
+        made +
+        context +
+        jcbPlansSectionHTML(site) +
+        quote +
+        oral +
+        photoGalleryHTML(site) +
+        ext;
+    }
 
-      '<div class="section-h">Historical context</div>' +
-      '<p class="context">' + esc(site.context) + "</p>" +
-      nrhp + note +
+    $("#pl-body").innerHTML = body;
 
-      quote +
-
-      '<div class="section-h">Oral history · Soundcestral Remembrance</div>' +
-      episodeHTML(site) +
-
-      gallery +
-      ext;
-
-    wireAudioPlayer(site);
-    wireGallery(site);
+    if (!isColl) wireAudioPlayer(site);
+    if (site.jcbPlans) wirePlanStepper(site.jcbPlans.progression);
+    wireGalleries();
 
     // prev / next
     var i = SITES.indexOf(site);
@@ -763,9 +1045,11 @@
     $("#scrim").classList.add("open");
 
     if (fly && map) {
+      // Dissertation sites are single points (close zoom); the archive
+      // collection is a trans-Atlantic locus, so frame it at a regional zoom.
       map.flyTo({
         center: site.coordinates,
-        zoom: 14.5,
+        zoom: site.kind === "collection" ? 4.6 : 14.5,
         speed: 0.9,
         curve: 1.5,
         essential: true,
@@ -873,7 +1157,7 @@
     buildChips("chips-theme", uniq([].concat.apply([], SITES.map(function (s) { return s.themes; }))).sort(), "theme");
     buildChips("chips-era", uniq(SITES.map(function (s) { return s.eraTag; })), "era");
     buildChips("chips-state", uniq(SITES.map(function (s) { return s.stateName; }))
-      .map(function (name) { return name; }), "stateF");
+      .filter(Boolean), "stateF");
     // state chips filter by abbreviation; store full name->abbrev
     document.querySelectorAll("#chips-state .chip").forEach(function (c) {
       var site = SITES.filter(function (s) { return s.stateName === c.dataset.value; })[0];

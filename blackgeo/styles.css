@@ -637,11 +637,13 @@ button.gal-cell:hover .gal-cap, button.gal-cell:focus-visible .gal-cap { opacity
   display: flex; flex-direction: column; gap: 0;
 }
 .lb-figure img {
-  max-width: 100%; max-height: calc(88vh - 70px);
+  flex: 0 1 auto; min-height: 0;
+  max-width: 100%;
   object-fit: contain; border-radius: 6px;
   background: #14110d; box-shadow: 0 30px 80px -20px rgba(0, 0, 0, 0.7);
 }
 .lb-capbar {
+  flex: none;
   margin-top: 12px; color: var(--paper);
   display: flex; flex-direction: column; gap: 4px; align-items: center; text-align: center;
 }
@@ -979,8 +981,200 @@ button.chapter:hover { background: rgba(200, 151, 58, 0.16); }
 .placard-incept-badge { width: 18px; height: 18px; display: inline-grid; }
 .placard-incept-badge svg { width: 18px; height: 18px; }
 
+/* ==========================================================================
+   John Carter Brown Library (JCB) — archive collection, plates, plan stepper
+   Plum accent (#3a2a4e) distinguishes the trans-Atlantic archive from the
+   enumerated dissertation sites; everything else follows the paper/forest/ochre
+   system above.
+   ========================================================================== */
+:root { --plum: #3a2a4e; --plum-soft: #5a4473; }
+
+/* ---- Archive-collection map marker ------------------------------------ */
+.bg-collection {
+  width: 44px;
+  height: 44px;
+  transform: translateY(-2px);
+}
+.bg-collection.is-active, .bg-collection:hover { transform: translateY(-6px) scale(1.06); }
+.bg-collection .bgc-medallion {
+  position: relative; z-index: 2; width: 44px; height: 44px; display: block;
+  filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.45));
+}
+.bg-collection .bgc-halo {
+  position: absolute; top: 2px; left: 50%; width: 40px; height: 40px; margin-left: -20px;
+  border-radius: 12px; background: rgba(90, 68, 115, 0.42); z-index: 1;
+  animation: bgi-pulse 2.6s ease-out infinite; pointer-events: none;
+}
+
+/* ---- Rail + grid variants --------------------------------------------- */
+.rail-group--coll { color: var(--plum-soft); margin-top: 4px; }
+.rail-item--collection {
+  border-color: rgba(90, 68, 115, 0.4);
+  background: linear-gradient(90deg, rgba(90, 68, 115, 0.12), #fbf8f0 60%);
+}
+.rail-item--collection.is-active { border-color: var(--plum-soft); }
+.rail-item--collection .rail-item-num { color: var(--plum-soft); }
+
+.card--collection { box-shadow: 0 0 0 1px rgba(90, 68, 115, 0.5), var(--shadow); }
+.card-tag--collection {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: var(--plum) !important; color: var(--paper) !important;
+}
+.card-tag--collection svg { width: 13px; height: 13px; }
+
+.placard-kicker--collection { color: var(--plum-soft); }
+.placard-kicker--collection .seg { background: var(--plum-soft); }
+
+.badge-steward--archive {
+  background: linear-gradient(180deg, #342846, var(--plum));
+}
+.badge-steward--archive svg { color: var(--ochre); }
+
+/* ---- JCB gallery cells (prints / plates) ------------------------------ */
+.gallery--jcb { margin-bottom: 4px; }
+.gallery-lead {
+  font-size: 11.5px; color: var(--ink-soft); line-height: 1.5;
+  margin: 2px 0 9px;
+}
+.gal-cell--jcb { background: #efe7d6; }
+.gal-cell--jcb img { object-fit: cover; }
+.gal-jcb-badge {
+  position: absolute; left: 8px; top: 8px; z-index: 2;
+  font-family: var(--mono); font-size: 8.5px; font-weight: 500; letter-spacing: 0.14em;
+  color: var(--paper); background: rgba(58, 42, 78, 0.9);
+  border: 1px solid rgba(243, 238, 226, 0.3);
+  padding: 3px 7px; border-radius: 6px; backdrop-filter: blur(4px);
+}
+
+/* ---- JCB attribution block (light placard contexts) ------------------- */
+.jcb-credit {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 7px 10px;
+  font-family: var(--mono); font-size: 10.5px; line-height: 1.5;
+}
+.jcb-credit-line { color: var(--ink-faint); }
+.jcb-lic, .jcb-view {
+  display: inline-flex; align-items: center; gap: 5px;
+  text-decoration: none; font-weight: 600; letter-spacing: 0.02em;
+  border-radius: 999px; padding: 3px 9px; white-space: nowrap;
+}
+.jcb-lic {
+  color: var(--forest-ink); background: var(--ochre);
+  border: 1px solid var(--ochre-deep);
+}
+.jcb-lic:hover { background: var(--ochre-deep); }
+.jcb-view {
+  color: var(--ink-soft); background: #fbf8f0; border: 1px solid var(--line);
+}
+.jcb-view:hover { border-color: var(--plum-soft); color: var(--plum); }
+.jcb-view svg { width: 12px; height: 12px; }
+
+.jcb-rights-note {
+  font-size: 11px; color: var(--ink-faint); line-height: 1.55;
+  margin: 12px 0 2px; padding-top: 10px; border-top: 1px solid var(--line-soft);
+}
+.jcb-rights-note a { color: var(--ochre-deep); font-weight: 600; }
+
+/* ---- Congo Square plan stepper ---------------------------------------- */
+.plan-stepper {
+  margin: 8px 0 4px; border: 1px solid var(--line);
+  border-radius: 14px; overflow: hidden; background: #fbf8f0;
+}
+.plan-stage {
+  position: relative; height: 262px;
+  background:
+    repeating-linear-gradient(45deg, rgba(26, 22, 18, 0.03) 0 10px, transparent 10px 20px),
+    var(--paper-2);
+  border-bottom: 1px solid var(--line);
+}
+.plan-fig {
+  display: block; width: 100%; height: 100%; padding: 0; margin: 0;
+  border: 0; background: none; position: relative;
+}
+.plan-img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.plan-fig .gal-zoom {
+  position: absolute; top: 10px; right: 10px; z-index: 2;
+  width: 30px; height: 30px; border-radius: 8px; display: grid; place-items: center;
+  background: rgba(22, 39, 28, 0.82); color: var(--paper); backdrop-filter: blur(4px);
+  opacity: 0; transition: opacity 0.16s ease;
+}
+.plan-fig:hover .gal-zoom, .plan-fig:focus-visible .gal-zoom { opacity: 1; }
+.plan-fig .gal-zoom svg { width: 16px; height: 16px; }
+
+.plan-info { padding: 13px 15px 4px; }
+.plan-yeartitle { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.plan-year {
+  font-family: var(--mono); font-size: 13px; font-weight: 500;
+  color: var(--forest-ink); background: var(--paper-2);
+  border: 1px solid var(--line); border-radius: 7px; padding: 2px 8px; flex: none;
+}
+.plan-title { font-family: var(--serif); font-size: 21px; font-weight: 700; line-height: 1.08; }
+.plan-metaline {
+  font-family: var(--mono); font-size: 10.5px; color: var(--ink-faint);
+  margin-top: 6px; line-height: 1.5;
+}
+.plan-desc { font-size: 12.5px; line-height: 1.6; color: var(--ink-soft); margin: 8px 0 10px; }
+.plan-info .jcb-attrib { margin-bottom: 2px; }
+
+.plan-controls {
+  display: flex; align-items: center; gap: 10px;
+  padding: 9px 13px 12px; border-top: 1px solid var(--line-soft);
+}
+.plan-nav {
+  width: 34px; height: 34px; flex: none; border-radius: 9px;
+  border: 1px solid var(--line); background: var(--paper);
+  display: grid; place-items: center; color: var(--ink-soft);
+  transition: border-color 0.14s, background 0.14s, color 0.14s;
+}
+.plan-nav:hover { border-color: var(--ochre); color: var(--forest); }
+.plan-nav svg { width: 16px; height: 16px; }
+.plan-dots {
+  flex: 1; display: flex; align-items: center; justify-content: center; gap: 4px; flex-wrap: wrap;
+}
+.plan-dot {
+  border: 1px solid var(--line); background: #fbf8f0; color: var(--ink-faint);
+  border-radius: 999px; padding: 4px 11px;
+  font-family: var(--mono); font-size: 11px; font-weight: 500; letter-spacing: 0.02em;
+  transition: background 0.14s, color 0.14s, border-color 0.14s;
+}
+.plan-dot:hover { border-color: var(--ochre); }
+.plan-dot[aria-current="true"] { background: var(--forest); color: var(--paper); border-color: var(--forest); }
+.plan-arrow { color: var(--ochre); font-size: 12px; }
+
+.plan-regional-h {
+  font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.16em; text-transform: uppercase;
+  color: var(--ink-faint); margin: 14px 0 7px;
+}
+.gallery--regional { grid-template-columns: 1fr; }
+.gallery--regional .gal-cell { aspect-ratio: 16 / 9; }
+
+/* ---- Lightbox: JCB metadata + credit ---------------------------------- */
+.lb-meta {
+  font-family: var(--mono); font-size: 11px; line-height: 1.55;
+  color: rgba(243, 238, 226, 0.78); max-width: 72ch;
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 7px;
+}
+.lb-meta .lb-sep { color: rgba(243, 238, 226, 0.35); }
+.lb-meta .lb-note {
+  flex-basis: 100%; font-style: italic; color: var(--ochre);
+  font-size: 11px; line-height: 1.5; margin-top: 2px;
+}
+.lb-credit .jcb-credit { justify-content: center; }
+.lb-credit .jcb-credit-line { color: rgba(243, 238, 226, 0.75); }
+.lb-credit .jcb-view {
+  color: var(--paper); background: rgba(243, 238, 226, 0.1);
+  border-color: rgba(243, 238, 226, 0.26);
+}
+.lb-credit .jcb-view:hover { border-color: var(--ochre); color: var(--ochre); }
+
 /* ---- Responsive / mobile --------------------------------------------- */
 .rail-collapse { display: none; }
+
+@media (max-width: 860px) {
+  .plan-stage { height: 210px; }
+  .plan-title { font-size: 19px; }
+  .plan-dot { padding: 4px 9px; font-size: 10.5px; }
+  .lb-meta { font-size: 10.5px; }
+}
 
 @media (max-width: 860px) {
   :root { --drawer-w: 100%; }
@@ -1039,7 +1233,6 @@ button.chapter:hover { background: rgba(200, 151, 58, 0.16); }
   /* Lightbox tuned for narrow screens */
   .lightbox { padding: 16px; }
   .lb-figure { max-width: 96vw; max-height: 90vh; }
-  .lb-figure img { max-height: calc(90vh - 96px); }
   .lb-nav { width: 40px; height: 40px; }
   .lb-prev { left: 8px; }
   .lb-next { right: 8px; }
